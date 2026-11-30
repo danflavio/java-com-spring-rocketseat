@@ -15,7 +15,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 
 
@@ -67,6 +69,13 @@ public class TaskController {
         var idUser = (UUID) request.getAttribute("idUser");
         var tasks = this.taskRepository.findByIdUser(idUser);
         return tasks;
+    }
+
+    public void update(@RequestBody TaskModel taskModel, HttpServletRequest request, @PathVariable UUID id) {
+        
+        taskModel.setId(id);
+        this.taskRepository.save(taskModel);
+
     }
 
 }
