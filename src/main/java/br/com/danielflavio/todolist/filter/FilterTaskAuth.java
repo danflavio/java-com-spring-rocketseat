@@ -28,12 +28,10 @@ public class FilterTaskAuth extends OncePerRequestFilter {
         
         var servletPath = request.getServletPath();
         
-        if (servletPath.equals("/tasks/")) {
+        if (servletPath.startsWith("/tasks/")) {
         
             // Pegar Autenticação do usuário
             var authorization = request.getHeader("Authorization");
-            System.out.println("Authorization: " + authorization);
-            
             var passwordHashed = authorization.substring("Basic".length()).trim();
             byte[] authDecode = Base64.getDecoder().decode(passwordHashed);
             var authDecodeString = new String(authDecode);
@@ -42,11 +40,6 @@ public class FilterTaskAuth extends OncePerRequestFilter {
             String username = credentials[0];
             String password = credentials[1];
             
-            System.out.println("passwordHashed: " + passwordHashed);
-            System.out.println("authDecode: " +authDecodeString);
-            System.out.println("username: " + username);
-            System.out.println("password: " + password);
-
             // Validar se o usuário tem permissão para acessar a rota
             var user = this.userRepository.findByUsername(username);
 
