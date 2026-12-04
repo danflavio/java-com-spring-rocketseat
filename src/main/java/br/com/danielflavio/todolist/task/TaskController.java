@@ -4,6 +4,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import br.com.danielflavio.todolist.utils.Utils;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -68,11 +70,21 @@ public class TaskController {
     }
 
     @PutMapping("/{id}")
-    public TaskModel update(@RequestBody TaskModel taskModel, @PathVariable UUID id, HttpServletRequest request) {
+    public ResponseEntity<?> update(@RequestBody TaskModel taskModel, @PathVariable UUID id, HttpServletRequest request) {
+
         var idUser = (UUID) request.getAttribute("idUser");
-        taskModel.setIdUser(idUser);
-        taskModel.setId(id);
-        return this.taskRepository.save(taskModel);
+
+        var task = this.taskRepository.findByIdAndIdUser(id, idUser);
+
+        if (task.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        var taskObj = task.get();
+        Utils.copyNonNullProperties(taskModel, taskObj, "id", "idUser", "createdAt", "updatedAt");
+        taskObj.setUpdatedAt(LocalDateTime.now());
+
+        return ResponseEntity.ok(this.taskRepository.save(taskObj));
     }
 
 }
