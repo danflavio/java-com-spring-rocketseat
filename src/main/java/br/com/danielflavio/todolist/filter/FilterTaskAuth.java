@@ -28,15 +28,34 @@ public class FilterTaskAuth extends OncePerRequestFilter {
         
         var servletPath = request.getServletPath();
         
-        if (servletPath.startsWith("/tasks/")) {
+        if (servletPath.startsWith("/tasks")) {
         
             // Pegar Autenticação do usuário
             var authorization = request.getHeader("Authorization");
+
+            if (authorization == null || !authorization.startsWith("Basic")) {
+                response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+                return;
+            }
+
             var passwordHashed = authorization.substring("Basic".length()).trim();
-            byte[] authDecode = Base64.getDecoder().decode(passwordHashed);
-            var authDecodeString = new String(authDecode);
+
+            String authDecodeString;
+            try {
+                byte[] authDecode = Base64.getDecoder().decode(passwordHashed);
+                authDecodeString = new String(authDecode);
+            } catch (IllegalArgumentException e) {
+                response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+                return;
+            }
             
-            String[] credentials = authDecodeString.split(":");
+            String[] credentials = authDecodeString.split(":", 2);
+
+            if (credentials.length < 2) {
+                response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+                return;
+            }
+
             String username = credentials[0];
             String password = credentials[1];
             
