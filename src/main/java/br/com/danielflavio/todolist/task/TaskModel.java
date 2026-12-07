@@ -9,6 +9,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -22,6 +23,7 @@ public class TaskModel {
     private UUID id;
     private String description;
 
+    @Size(max = 100, message = "O título da tarefa não pode ter mais de 100 caracteres")
     @Column(length = 100)
     private String title;
     
@@ -34,12 +36,5 @@ public class TaskModel {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private UUID idUser;
-
-    public void setTitle(String title) throws Exception {
-        if (title != null && title.length() > 100) {
-            throw new Exception("O título da tarefa não pode ter mais de 100 caracteres");
-        }
-        this.title = title;
-    }
 
 }
