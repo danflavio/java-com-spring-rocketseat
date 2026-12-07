@@ -73,14 +73,14 @@ public class TaskController {
     public ResponseEntity<?> update(@RequestBody TaskModel taskModel, @PathVariable UUID id, HttpServletRequest request) {
 
         var idUser = (UUID) request.getAttribute("idUser");
-
         var task = this.taskRepository.findByIdAndIdUser(id, idUser);
 
         if (task.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Tarefa não encontrada ou usuário não possui permssão para alterá-la");
         }
-
+        
         var taskObj = task.get();
+
         Utils.copyNonNullProperties(taskModel, taskObj, "id", "idUser", "createdAt", "updatedAt");
         taskObj.setUpdatedAt(LocalDateTime.now());
 

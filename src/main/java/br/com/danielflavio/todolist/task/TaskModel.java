@@ -35,4 +35,11 @@ public class TaskModel {
     private LocalDateTime updatedAt;
     private UUID idUser;
 
+    public void setTitle(String title) throws Exception {
+        if (title != null && title.length() > 100) {
+            throw new Exception("O título da tarefa não pode ter mais de 100 caracteres");
+        }
+        this.title = title;
+    }
+
 }
